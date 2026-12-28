@@ -17,11 +17,11 @@ import { db } from './firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { handleFirestoreError, OperationType } from './errorUtils';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { Home, IceCream, IceCreamBowl, ShoppingCart, Award } from 'lucide-react';
+import { Home, IceCream, IceCreamBowl, ShoppingCart, Award, Settings } from 'lucide-react';
 import { logoBase64 } from './logoBase64';
 import { RewardItem } from './types';
-import { formatItemsForSaint } from './utils/saintUtils';
 import { ClubHollywoodProvider, ClubHollywoodEditorToggle, useClubHollywood } from './context/ClubHollywoodContext';
+import { TabletApp } from './components/tablet/TabletApp';
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_PLATFORM_KEY || 'AIzaSyDivyYuJWC0vqWU3wfep26trd9UNceNMpk';
 
@@ -118,15 +118,11 @@ function AppContent() {
 
   const handleCheckoutSubmit = async (data: any) => {
     const path = 'orders';
-    let firestoreId: string | undefined;
     const deliveryFee = data.deliveryFee || 0;
     const totalWithDelivery = total + deliveryFee;
-    const exchangeRate = 50.0;
-    const totalBs = Number((totalWithDelivery * exchangeRate).toFixed(2));
-    const saintItems = formatItemsForSaint(cart, deliveryFee);
 
     try {
-      const docRef = await addDoc(collection(db, path), {
+      await addDoc(collection(db, path), {
         items: cart.map(item => ({
           id: item.id,
           name: item.name,
@@ -136,6 +132,7 @@ function AppContent() {
         })),
         total: totalWithDelivery,
         mode: orderMode,
+        origin: 'web',
         customerDocId: data.docId || 'V-00000000',
         customerName: data.name,
         customerPhone: data.phone,
@@ -149,62 +146,8 @@ function AppContent() {
         status: 'pending',
         createdAt: serverTimestamp()
       });
-      firestoreId = docRef.id;
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, path);
-    }
-
-    // Sync with internal API for el sistema administrativo (Saint Enterprise ERP v2.0 Schema)
-    try {
-      await fetch('/api/sistema/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: firestoreId,
-          store: {
-            storeCode: data.selectedStore?.storeCode || '00000',
-            storeName: data.selectedStore?.name || 'Hollywood Sede 72 (5 de Julio)',
-            warehouseCode: data.selectedStore?.warehouseCode || '01B',
-          },
-          mode: orderMode === 'delivery' ? 'delivery' : 'pickup',
-          vehicleType: data.vehicleType || 'moto',
-          customer: {
-            docId: data.docId || 'V-00000000',
-            name: data.name,
-            phone: data.phone,
-            address: data.address || '',
-            location: data.location || null,
-          },
-          payment: {
-            method: data.paymentMethod || 'pago_movil',
-            amountUsd: totalWithDelivery,
-            amountBs: totalBs,
-            exchangeRate,
-            notes: 'Pago acordado y validado por el operador en el chat de WhatsApp de la sede',
-          },
-          items: saintItems,
-          financials: {
-            subtotalUsd: total,
-            deliveryFeeUsd: deliveryFee,
-            taxUsd: 0.0,
-            totalUsd: totalWithDelivery,
-            totalBs,
-            exchangeRate,
-          },
-          subtotal: total,
-          deliveryFee,
-          total: totalWithDelivery,
-          status: 'pending',
-          sistemaSync: {
-            syncedAt: null,
-            saintOrderNumber: null,
-            invoiceNumber: null,
-            terminalId: null,
-          },
-        }),
-      });
-    } catch (apiError) {
-      console.warn('Note: Could not sync order to internal server API:', apiError);
     }
 
     setTimeout(() => {
@@ -359,7 +302,7 @@ function AppContent() {
                   )}
                 </AnimatePresence>
 
-                <footer className="bg-[#f6b40c] text-holly-brown py-12 pb-28 md:pb-12 border-t border-holly-orange/10 flex flex-col items-center justify-center text-center px-4">
+                <footer className="relative bg-[#f6b40c] text-holly-brown py-12 pb-28 md:pb-12 border-t border-holly-orange/10 flex flex-col items-center justify-center text-center px-4">
                   <img 
                     src={logoBase64} 
                     alt="Heladería Hollywood" 
@@ -372,6 +315,18 @@ function AppContent() {
                   <p className="font-sans font-normal text-[15px] tracking-wider text-[#5a2f0f]">
                     Copyright 2026© Creado y diseñado por Kroma Design
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.history.pushState({}, '', '/tablet');
+                      window.dispatchEvent(new PopStateEvent('popstate'));
+                    }}
+                    aria-label="Acceso de empleados"
+                    title="Acceso de empleados (App Tablet)"
+                    className="absolute right-4 bottom-24 md:bottom-4 p-2 rounded-full text-[#5a2f0f]/45 hover:text-[#5a2f0f] hover:bg-black/5 transition-colors"
+                  >
+                    <Settings className="w-4 h-4" />
+                  </button>
                 </footer>
 
                 <Cart
@@ -493,10 +448,36 @@ function AppContent() {
   );
 }
 
+function isTabletPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /^\/(tablet|appcaja)(\/|$)/i.test(window.location.pathname);
+}
+
 export default function App() {
+  const [onTablet, setOnTablet] = useState<boolean>(() => isTabletPath());
+
+  useEffect(() => {
+    const onPopState = () => setOnTablet(isTabletPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateTo = (path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+      setOnTablet(isTabletPath());
+    }
+  };
+
   return (
     <ClubHollywoodProvider>
-      <AppContent />
+      {onTablet ? (
+        <ErrorBoundary>
+          <TabletApp onGoToPublic={() => navigateTo('/')} />
+        </ErrorBoundary>
+      ) : (
+        <AppContent />
+      )}
     </ClubHollywoodProvider>
   );
 }

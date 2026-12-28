@@ -1,0 +1,124 @@
+{
+  "version": "2.0",
+  "descripcion": "Estructura JSON actualizada de pedidos enviados desde la App Tablet (HollyPOS) hacia Saint / Orquestador local",
+  "endpoint_consulta": "GET /api/sistema/orders?status=pending",
+  "endpoint_actualizacion": "PATCH /api/sistema/orders/:id",
+  "autenticacion_api": "Header: x-api-key: <SISTEMA_API_KEY> (o Authorization: Bearer <SISTEMA_API_KEY>)",
+  "notas_importantes": [
+    "Por defecto GET /api/sistema/orders devuelve SOLO pedidos con origin='tablet' (pedidos tomados en tienda por personal autenticado). Los pedidos publicos de la web van exclusivamente por WhatsApp.",
+    "Cada tablet inicia sesion con Usuario + Contrasena de su sede y selecciona su numero de usuario (1 al 5) bajo la estacion CAJA02.",
+    "El servidor fija automaticamente store.storeCode (CodSucu), store.storeType (soft|gelateria), terminalId='CAJA02', cashierUser ('1'..'5') y staffUsername a partir de la sesion autenticada."
+  ],
+  "ejemplo_respuesta_get_orders": {
+    "success": true,
+    "count": 1,
+    "orders": [
+      {
+        "id": "TBL-2135-A4F2",
+        "createdAt": "2026-12-28T01:35:10.120Z",
+        "origin": "tablet",
+        "terminalId": "CAJA02",
+        "cashierUser": "1",
+        "staffUsername": "cimasoft",
+        "tableLabel": "Fila / Mesa 3",
+        "staffName": "Maria Perez",
+        "staffNotes": "Sin servilletas extra",
+        "store": {
+          "storeCode": "00002",
+          "storeName": "Hollywood CC Cima Soft",
+          "warehouseCode": "01B",
+          "storeType": "soft"
+        },
+        "mode": "in-store",
+        "vehicleType": null,
+        "customer": {
+          "docId": "V-18456789",
+          "name": "Carlos Rodriguez",
+          "phone": "",
+          "address": "Consumo / Retiro en tienda",
+          "location": null
+        },
+        "payment": {
+          "method": "efectivo_usd",
+          "amountUsd": 4.0,
+          "amountBs": 200.0,
+          "exchangeRate": 50.0,
+          "notes": "Pedido tomado en tienda (Tablet Empleados) — En espera de pago en caja | CAJA02 | Usuario: 1 (cimasoft) | Ref: Fila / Mesa 3 | Atendido por: Maria Perez | Nota: Sin servilletas extra"
+        },
+        "items": [
+          {
+            "line": 1,
+            "codProd": "010008",
+            "id": "s8",
+            "name": "Barquilla Tradicional",
+            "quantity": 1,
+            "priceUsd": 1.0,
+            "subtotalUsd": 1.0,
+            "isExempt": true,
+            "customizationText": "Mantecado",
+            "customization": {
+              "flavor": "Mantecado"
+            }
+          },
+          {
+            "line": 2,
+            "codProd": "010009",
+            "id": "s9",
+            "name": "Maxi Sundae",
+            "quantity": 1,
+            "priceUsd": 3.0,
+            "subtotalUsd": 3.0,
+            "isExempt": true,
+            "customizationText": "Chocolate | Sirop Chocolate | Topping Oreo de Chocolate",
+            "customization": {
+              "flavor": "Chocolate",
+              "toppings": [
+                "Sirop Chocolate",
+                "Topping Oreo de Chocolate"
+              ]
+            }
+          }
+        ],
+        "financials": {
+          "subtotalUsd": 4.0,
+          "deliveryFeeUsd": 0,
+          "taxUsd": 0,
+          "totalUsd": 4.0,
+          "totalBs": 200.0,
+          "exchangeRate": 50.0
+        },
+        "subtotal": 4.0,
+        "deliveryFee": 0,
+        "total": 4.0,
+        "status": "pending",
+        "sistemaSync": {
+          "syncedAt": null,
+          "saintOrderNumber": null,
+          "invoiceNumber": null,
+          "terminalId": "CAJA02",
+          "cashierUser": "1",
+          "notes": "Pedido tomado en tienda (Tablet Empleados) — En espera de pago en caja | CAJA02 | Usuario: 1 (cimasoft) | Ref: Fila / Mesa 3 | Atendido por: Maria Perez | Nota: Sin servilletas extra"
+        }
+      }
+    ]
+  },
+  "ejemplo_patch_actualizacion": {
+    "status": "facturado",
+    "saintOrderNumber": "0001425",
+    "invoiceNumber": "00048912",
+    "terminalId": "CAJA02",
+    "notes": "Inyectado y facturado en caja fiscal"
+  },
+  "catalogo_sedes_codsucu": [
+    { "storeCode": "00000", "storeId": "mcbo-72", "storeName": "Hollywood Sede 72 (5 de Julio)", "storeType": "soft", "warehouseCode": "01B", "usuarioSugerido": "sede72", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00001", "storeId": "mcbo-cima", "storeName": "Hollywood CC Cima Gelato", "storeType": "gelateria", "warehouseCode": "01B", "usuarioSugerido": "cimagelato", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00002", "storeId": "mcbo-cima-soft", "storeName": "Hollywood CC Cima Soft", "storeType": "soft", "warehouseCode": "01B", "usuarioSugerido": "cimasoft", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00003", "storeId": "mcbo-farmavid", "storeName": "Hollywood Farmavid", "storeType": "gelateria", "warehouseCode": "01B", "usuarioSugerido": "farmavid", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00004", "storeId": "mcbo-zonanorte", "storeName": "Hollywood Zona Norte", "storeType": "gelateria", "warehouseCode": "01B", "usuarioSugerido": "zonanorte", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00005", "storeId": "mcbo-mallpaseo", "storeName": "Hollywood CC Mall Paseo", "storeType": "soft", "warehouseCode": "01B", "usuarioSugerido": "mallpaseo", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00006", "storeId": "mcbo-sanfelipe", "storeName": "Hollywood San Felipe", "storeType": "soft", "warehouseCode": "01B", "usuarioSugerido": "sanfelipe", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00007", "storeId": "cab-farmak", "storeName": "Hollywood Farmak", "storeType": "gelateria", "warehouseCode": "01B", "usuarioSugerido": "farmak", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00008", "storeId": "cab-costamall", "storeName": "Hollywood CC Costa Mall", "storeType": "soft", "warehouseCode": "01B", "usuarioSugerido": "costamall", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] },
+    { "storeCode": "00009", "storeId": "val-naguanagua", "storeName": "Hollywood Naguanagua", "storeType": "soft", "warehouseCode": "01B", "usuarioSugerido": "naguanagua", "terminalId": "CAJA02", "cashierUsers": ["1", "2", "3", "4", "5"] }
+  ]
+}

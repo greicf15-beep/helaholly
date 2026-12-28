@@ -28,6 +28,7 @@ export interface SistemaOrderStore {
   storeCode: string;
   storeName: string;
   warehouseCode: string;
+  storeType?: 'soft' | 'gelateria' | string;
 }
 
 export interface SistemaOrderCustomer {
@@ -65,6 +66,13 @@ export interface SistemaOrderFinancials {
 export interface SistemaOrder {
   id: string;
   createdAt: string;
+  origin?: 'tablet' | 'web' | 'sistema' | string;
+  terminalId?: string | null; // Ej: "CAJA02"
+  cashierUser?: string | null; // Ej: "1" | "2" | "3" | "4" | "5"
+  staffUsername?: string | null; // Usuario autenticado por sede (ej: "cimasoft")
+  tableLabel?: string | null;
+  staffName?: string | null;
+  staffNotes?: string | null;
   store: SistemaOrderStore | string;
   mode: 'in-store' | 'delivery' | 'pickup' | string;
   vehicleType?: string | null;
@@ -85,6 +93,7 @@ export interface SistemaOrder {
     saintOrderNumber?: string | null;
     invoiceNumber?: string | null;
     terminalId?: string | null;
+    cashierUser?: string | null;
     notes?: string;
   };
 }

@@ -1,7 +1,6 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { createServer as createViteServer } from 'vite';
 import { getAllOrders, addOrder, updateOrder } from './server_orders';
 import crypto from 'crypto';
 import { 
@@ -683,10 +682,12 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
-    const vitePromise = createViteServer({
-      server: { middlewareMode: true, hmr: false, ws: false },
-      appType: 'spa',
-    });
+    const vitePromise = import('vite').then(({ createServer: createViteServer }) =>
+      createViteServer({
+        server: { middlewareMode: true, hmr: false, ws: false },
+        appType: 'spa',
+      })
+    );
 
     app.use(async (req, res, next) => {
       try {

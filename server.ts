@@ -59,11 +59,12 @@ async function startServer() {
     res.json({ status: 'ok' });
   });
 
-  // Direct PDF, JSON and Documentation files
-  app.get(['/ejemplo-pedido-saint-v2.json', '/ejemplo-pedido-saint.json'], (req, res) => {
+  // Direct PDF, JSON and Documentation files (/api/docs/* bypasses Service Worker cache)
+  app.get(['/ejemplo-pedido-saint-v2.json', '/ejemplo-pedido-saint.json', '/api/docs/saint-json'], (req, res) => {
     const jsonPath = getFilePath('ejemplo-pedido-saint-v2.json');
     if (fs.existsSync(jsonPath)) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
       const disposition = req.query.download === '1' ? 'attachment' : 'inline';
       res.setHeader('Content-Disposition', `${disposition}; filename="ejemplo-pedido-saint-v2.json"`);
       return res.sendFile(jsonPath);
@@ -71,10 +72,11 @@ async function startServer() {
     return res.status(404).json({ error: 'Archivo JSON de ejemplo no encontrado' });
   });
 
-  app.get(['/guia-conexion-saint-hollywood.pdf', '/guia-saint.pdf'], (req, res) => {
+  app.get(['/guia-conexion-saint-hollywood.pdf', '/guia-saint.pdf', '/api/docs/saint-pdf'], (req, res) => {
     const pdfPath = getFilePath('guia-conexion-saint-hollywood.pdf');
     if (fs.existsSync(pdfPath)) {
       res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Cache-Control', 'no-store');
       const disposition = req.query.download === '1' ? 'attachment' : 'inline';
       res.setHeader('Content-Disposition', `${disposition}; filename="guia-conexion-saint-hollywood.pdf"`);
       return res.sendFile(pdfPath);

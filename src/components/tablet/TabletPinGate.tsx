@@ -8,6 +8,7 @@ import {
   EyeOff,
   CheckCircle2,
   X,
+  Download,
 } from 'lucide-react';
 import { logoBase64 } from '../../logoBase64';
 import { PWAInstallButton } from '../PWAInstallButton';
@@ -586,6 +587,36 @@ export function TabletPinGate({ onAuthenticated, onGoToPublic }: TabletPinGatePr
                 {isSubmitting ? 'Guardando...' : 'Guardar usuario de sede'}
               </button>
             </form>
+
+            <div className="mt-5 pt-4 border-t border-holly-brown/10">
+              <p className="text-xs font-bold text-holly-brown mb-2.5">
+                Archivos para el programador (Saint)
+              </p>
+              <a
+                href="/guia-saint"
+                className="w-full inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 mb-2 rounded-xl bg-holly-brown text-white text-xs font-bold hover:bg-holly-orange transition-colors"
+              >
+                <span>Ver Guía v2 en pantalla (o imprimir PDF)</span>
+              </a>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href="/api/docs/saint-pdf?download=1"
+                  download="guia-conexion-saint-hollywood.pdf"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl border border-holly-brown/15 bg-holly-cream text-xs font-bold text-holly-brown hover:border-holly-orange transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>PDF Guía v2</span>
+                </a>
+                <a
+                  href="/api/docs/saint-json?download=1"
+                  download="ejemplo-pedido-saint-v2.json"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl border border-holly-brown/15 bg-holly-cream text-xs font-bold text-holly-brown hover:border-holly-orange transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>JSON v2</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       )}

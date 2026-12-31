@@ -22,6 +22,7 @@ import { logoBase64 } from './logoBase64';
 import { RewardItem } from './types';
 import { ClubHollywoodProvider, ClubHollywoodEditorToggle, useClubHollywood } from './context/ClubHollywoodContext';
 import { TabletApp } from './components/tablet/TabletApp';
+import { SaintGuidePage } from './components/tablet/SaintGuidePage';
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_PLATFORM_KEY || 'AIzaSyDivyYuJWC0vqWU3wfep26trd9UNceNMpk';
 
@@ -448,16 +449,19 @@ function AppContent() {
   );
 }
 
-function isTabletPath(): boolean {
-  if (typeof window === 'undefined') return false;
-  return /^\/(tablet|appcaja)(\/|$)/i.test(window.location.pathname);
+function getAppRoute(): 'public' | 'tablet' | 'guide' {
+  if (typeof window === 'undefined') return 'public';
+  const path = window.location.pathname;
+  if (/^\/guia-saint(\/|$)/i.test(path)) return 'guide';
+  if (/^\/(tablet|appcaja)(\/|$)/i.test(path)) return 'tablet';
+  return 'public';
 }
 
 export default function App() {
-  const [onTablet, setOnTablet] = useState<boolean>(() => isTabletPath());
+  const [route, setRoute] = useState<'public' | 'tablet' | 'guide'>(() => getAppRoute());
 
   useEffect(() => {
-    const onPopState = () => setOnTablet(isTabletPath());
+    const onPopState = () => setRoute(getAppRoute());
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -465,13 +469,17 @@ export default function App() {
   const navigateTo = (path: string) => {
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
-      setOnTablet(isTabletPath());
+      setRoute(getAppRoute());
     }
   };
 
   return (
     <ClubHollywoodProvider>
-      {onTablet ? (
+      {route === 'guide' ? (
+        <ErrorBoundary>
+          <SaintGuidePage onBack={() => navigateTo('/appcaja')} />
+        </ErrorBoundary>
+      ) : route === 'tablet' ? (
         <ErrorBoundary>
           <TabletApp onGoToPublic={() => navigateTo('/')} />
         </ErrorBoundary>

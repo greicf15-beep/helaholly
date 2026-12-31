@@ -106,7 +106,6 @@ export function TabletApp({ onGoToPublic }: TabletAppProps) {
   const [cart, setCart] = useState<CartItem[]>([]);
 
   // Customer / Saint fiscal fields
-  const [isConsumidorFinal, setIsConsumidorFinal] = useState(true);
   const [docPrefix, setDocPrefix] = useState<DocPrefix>('V-');
   const [docNumber, setDocNumber] = useState('');
   const [customerName, setCustomerName] = useState('');
@@ -270,15 +269,15 @@ export function TabletApp({ onGoToPublic }: TabletAppProps) {
     }
 
     const cleanDocNum = docNumber.replace(/[^\d]/g, '');
-    if (!isConsumidorFinal && cleanDocNum.length < 5) {
-      setSubmitError('Ingresa un número de Cédula/RIF válido o marca Consumidor Final.');
+    if (cleanDocNum.length < 5) {
+      setSubmitError('Ingresa un número de Cédula/RIF válido.');
       return;
     }
 
     setIsSubmittingOrder(true);
     setSubmitError(null);
 
-    const docId = isConsumidorFinal ? 'V-00000000' : `${docPrefix}${cleanDocNum}`;
+    const docId = `${docPrefix}${cleanDocNum}`;
     const saintItems = formatItemsForSaint(cart, 0);
 
     try {
@@ -296,7 +295,7 @@ export function TabletApp({ onGoToPublic }: TabletAppProps) {
           },
           customer: {
             docId,
-            name: customerName.trim() || 'Consumidor Final',
+            name: customerName.trim() || docId,
           },
           payment: {
             method: paymentMethod,
@@ -324,12 +323,11 @@ export function TabletApp({ onGoToPublic }: TabletAppProps) {
       setLastSentOrder({
         id: saved.id,
         totalUsd: Number(saved.financials?.totalUsd ?? saved.total ?? cartTotal),
-        customerName: saved.customer?.name || 'Consumidor Final',
+        customerName: saved.customer?.name || docId,
       });
 
       // Reset ticket cleanly for next customer in line
       setCart([]);
-      setIsConsumidorFinal(true);
       setDocNumber('');
       setCustomerName('');
       setTableLabel('');
@@ -488,35 +486,8 @@ export function TabletApp({ onGoToPublic }: TabletAppProps) {
         <div className="pt-4 border-t border-holly-brown/10 space-y-3.5">
           <div>
             <label className="block text-xs font-bold text-holly-brown mb-2">
-              Datos fiscales (Saint)
+              Datos fiscales · Cédula / RIF (Saint)
             </label>
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-holly-cream rounded-xl">
-              <button
-                type="button"
-                onClick={() => setIsConsumidorFinal(true)}
-                className={`min-h-[40px] rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                  isConsumidorFinal
-                    ? 'bg-white text-holly-brown shadow-sm'
-                    : 'text-holly-brown/65 hover:text-holly-brown'
-                }`}
-              >
-                Consumidor Final
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsConsumidorFinal(false)}
-                className={`min-h-[40px] rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                  !isConsumidorFinal
-                    ? 'bg-white text-holly-brown shadow-sm'
-                    : 'text-holly-brown/65 hover:text-holly-brown'
-                }`}
-              >
-                Cédula / RIF
-              </button>
-            </div>
-          </div>
-
-          {!isConsumidorFinal && (
             <div className="flex gap-2">
               <select
                 value={docPrefix}
@@ -538,7 +509,7 @@ export function TabletApp({ onGoToPublic }: TabletAppProps) {
                 className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-holly-brown/15 bg-white text-sm text-holly-brown placeholder:text-holly-brown/40 focus:outline-none focus:border-holly-orange tabular-nums"
               />
             </div>
-          )}
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
             <input

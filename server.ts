@@ -697,10 +697,15 @@ async function startServer() {
         if (req.path === '/@vite/client') {
           const transformed = await vite.transformRequest('/@vite/client');
           if (transformed?.code) {
-            const patched = transformed.code.replace(
-              'transport.connect(createHMRHandler(handleMessage));',
-              '/* HMR disabled: skip WebSocket connect */'
-            );
+            const patched = transformed.code
+              .replace(
+                'transport.connect(createHMRHandler(handleMessage));',
+                '/* HMR disabled: skip WebSocket connect */'
+              )
+              .replace(
+                'throw new Error("send was called before connect");',
+                'return; /* HMR disabled: ignore send */'
+              );
             res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
             res.setHeader('Cache-Control', 'no-store');
             return res.send(patched);

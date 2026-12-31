@@ -16,12 +16,13 @@ function generateGuide(outputPath) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: 'A4',
-      margins: { top: 38, bottom: 38, left: 42, right: 42 },
+      margins: { top: 32, bottom: 32, left: 42, right: 42 },
       bufferPages: true,
+      autoFirstPage: true,
       info: {
-        Title: 'Guia Paso a Paso de Conexion Saint Enterprise ERP v2.0 - Heladeria Hollywood',
+        Title: 'Guia Actualizada de Integracion App Tablet (HollyPOS) y Saint ERP v2.0',
         Author: 'Heladeria Hollywood C.A.',
-        Subject: 'Pasos de integracion API Web <-> Saint Enterprise ERP',
+        Subject: 'Resumen de cambios, endpoints REST, JSON v2 y checklist de pruebas',
       },
     });
 
@@ -36,344 +37,372 @@ function generateGuide(outputPath) {
     const BORDER_SOFT = '#FED7AA';
     const BG_CODE = '#F8FAFC';
     const BORDER_CODE = '#CBD5E1';
+    const ROW_ALT = '#FFFBEB';
 
     function drawHeader(title, subtitle) {
-      doc.rect(42, 30, 511, 54).fill(BG_SOFT);
-      doc.rect(42, 30, 511, 54).stroke(BORDER_SOFT);
+      doc.rect(42, 28, 511, 52).fill(BG_SOFT);
+      doc.rect(42, 28, 511, 52).stroke(BORDER_SOFT);
 
-      doc.fillColor(PRIMARY).fontSize(12.5).font('Helvetica-Bold')
-        .text('HELADERIA HOLLYWOOD — GUIA DE CONEXION CON SAINT ERP', 54, 40);
+      doc.fillColor(PRIMARY).fontSize(12).font('Helvetica-Bold')
+        .text('HELADERIA HOLLYWOOD — GUIA DE INTEGRACION SAINT ERP v2.0', 54, 37, { lineBreak: false });
 
-      doc.fillColor(SECONDARY).fontSize(9.5).font('Helvetica-Bold')
-        .text(title, 54, 56);
+      doc.fillColor(SECONDARY).fontSize(9.2).font('Helvetica-Bold')
+        .text(title, 54, 52, { lineBreak: false });
 
-      doc.fillColor(MUTED).fontSize(7.8).font('Helvetica')
-        .text(subtitle, 54, 69);
+      doc.fillColor(MUTED).fontSize(7.6).font('Helvetica')
+        .text(subtitle, 54, 65, { lineBreak: false });
 
-      doc.y = 96;
+      doc.y = 92;
     }
 
     function drawSectionTitle(title) {
-      doc.moveDown(0.5);
+      doc.moveDown(0.35);
       const y = doc.y;
-      doc.rect(42, y, 4, 14).fill(PRIMARY);
-      doc.fillColor(SECONDARY).fontSize(10.2).font('Helvetica-Bold')
+      doc.rect(42, y, 4, 13).fill(PRIMARY);
+      doc.fillColor(SECONDARY).fontSize(9.8).font('Helvetica-Bold')
         .text(title, 52, y + 1.5);
-      doc.y = y + 19;
+      doc.y = y + 18;
     }
 
     function drawBullet(lead, body) {
       const y = doc.y;
-      doc.font('Helvetica-Bold').fillColor(PRIMARY).fontSize(8.2)
-        .text('• ' + lead + ' ', 46, y, { continued: true, width: 505 });
+      doc.font('Helvetica-Bold').fillColor(PRIMARY).fontSize(7.9)
+        .text('• ' + lead + ' ', 46, y, { continued: true, width: 505, lineGap: 1.2 });
       doc.font('Helvetica').fillColor(TEXT)
-        .text(body, { width: 505, lineGap: 1.4 });
-      doc.y += 4;
+        .text(body, { width: 505, lineGap: 1.2 });
+      doc.y += 3;
     }
 
-    function drawCodeBlock(code, fontSize = 7.4) {
+    function drawCodeBlock(code, fontSize = 6.9) {
       const y = doc.y;
-      const lines = code.split('\n');
-      const height = Math.max(24, lines.length * (fontSize + 2.3) + 12);
+      doc.font('Courier').fontSize(fontSize);
+      const textH = doc.heightOfString(code, { width: 495, lineGap: 0.7 });
+      const height = Math.max(24, textH + 12);
 
       doc.rect(42, y, 511, height).fill(BG_CODE);
       doc.rect(42, y, 511, height).stroke(BORDER_CODE);
 
       doc.fillColor(TEXT).fontSize(fontSize).font('Courier')
-        .text(code, 50, y + 6, { width: 495, lineGap: 1.1 });
+        .text(code, 50, y + 6, { width: 495, lineGap: 0.7 });
 
       doc.y = y + height + 6;
     }
 
+    function drawInfoBox(title, body) {
+      const y = doc.y;
+      doc.font('Helvetica').fontSize(7.8);
+      const textH = doc.heightOfString(body, { width: 488, lineGap: 1.4 });
+      const boxH = textH + 26;
+
+      doc.rect(42, y, 511, boxH).fill(BG_SOFT);
+      doc.rect(42, y, 511, boxH).stroke(BORDER_SOFT);
+
+      doc.fillColor(PRIMARY).fontSize(8.2).font('Helvetica-Bold')
+        .text(title, 52, y + 7, { width: 488 });
+      doc.fillColor(TEXT).fontSize(7.8).font('Helvetica')
+        .text(body, 52, y + 19, { width: 488, lineGap: 1.4 });
+
+      doc.y = y + boxH + 7;
+    }
+
     // ================= PAGINA 1 =================
     drawHeader(
-      'PASOS DE IMPLEMENTACION TECNICA (API REST v2.0)',
-      'Documento operativo para el desarrollador encargado de la integracion con Saint Enterprise ERP'
+      'RESUMEN DE CAMBIOS, ARQUITECTURA EN PRODUCCION Y ENDPOINTS API',
+      'Actualizado: Diciembre 2026  |  Produccion: https://pedidos.helaholly.com  |  App Tablet: /appcaja'
     );
 
-    doc.font('Helvetica').fontSize(8.4).fillColor(TEXT).lineGap(1.5).text(
-      'Este documento resume los pasos exactos para conectar la plataforma web de pedidos de Heladeria Hollywood con Saint Enterprise ERP. Toda la API REST v2.0, el mapeo de sucursales (CodSucu), los codigos de producto (SAPROD.CodProd) y la captura fiscal en el checkout ya se encuentran implementados en la aplicacion web.',
-      42,
-      doc.y,
-      { width: 511 }
+    drawSectionTitle('1. Que se cambio (listo en produccion)');
+    drawBullet(
+      'Separacion total Web vs. App Tablet:',
+      'La web publica (https://pedidos.helaholly.com) ahora envia pedidos UNICAMENTE por WhatsApp. Solo los pedidos creados desde la App Tablet privada de empleados entran al endpoint de Saint (origin = "tablet").'
+    );
+    drawBullet(
+      'Acceso privado por engranaje o enlace directo:',
+      'Se agrego un icono discreto de engranaje en el pie de pagina de la web y los enlaces directos /appcaja y /tablet para abrir HollyPOS.'
+    );
+    drawBullet(
+      'Usuario y contrasena por sede:',
+      'Se reemplazo el PIN unico por credenciales independientes por sucursal (almacenadas con hash scrypt en servidor). Al iniciar sesion, el sistema fija automaticamente el CodSucu y bloquea la tablet a esa unica sede.'
+    );
+    drawBullet(
+      'Estacion CAJA02 y Usuarios 1 al 5:',
+      'En el login, el empleado selecciona su numero de usuario (1, 2, 3, 4 o 5) bajo la estacion CAJA02. Cada pedido incluye terminalId = "CAJA02", cashierUser ("1".."5") y staffUsername.'
+    );
+    drawBullet(
+      'Menu automatico Soft / Gelato:',
+      'Al autenticarse, la tablet muestra inmediatamente el catalogo correspondiente a su sede (Soft Serve o Gelato), excluyendo productos marcados solo para delivery.'
+    );
+    drawBullet(
+      'Cedula / RIF obligatoria (sin Consumidor Final):',
+      'Se elimino la opcion "Consumidor Final" de la App Tablet. Todo pedido exige tipo (V-, E-, J-, G-) y numero de documento antes de enviarse a caja, llegando siempre en customer.docId.'
+    );
+    drawBullet(
+      'Servidor Node.js / Express activo en Hostinger:',
+      'La aplicacion ya corre como App web de Node.js (Express, Node 22.x, dist/server.cjs) con la PWA habilitada solo en produccion.'
     );
 
-    drawSectionTitle('FLUJO OPERATIVO GENERAL (WEB -> WHATSAPP -> SAINT)');
-    drawBullet('1. Cliente realiza pedido en la web:', 'Elige sede, modalidad (Delivery o Pick-Up), productos personalizados y completa sus datos fiscales (Cedula/RIF o Consumidor Final V-00000000) y metodo de pago previsto.');
-    drawBullet('2. Registro inmediato en API:', 'El checkout envia el pedido a POST /api/sistema/orders con estado "pending" y simultaneamente abre el chat de WhatsApp de la sede seleccionada.');
-    drawBullet('3. Descarga automatica en Saint:', 'El conector local (SaintWebSyncWorker) consulta cada 15-30s los pedidos pendientes de cada sede, crea la Nota de Pedido (SAFACT Tipo "E") y marca el pedido como "en_caja".');
-    drawBullet('4. Cierre y facturacion:', 'La cajera valida el comprobante de pago en WhatsApp y pulsa Totalizar en Saint. Al emitirse la factura, el conector notifica el estado "facturado" con su numero de factura.');
+    drawSectionTitle('2. Enlaces principales para pruebas');
+    drawCodeBlock(
+      'App Web Publica (solo WhatsApp) : https://pedidos.helaholly.com\n' +
+      'App Tablet Privada (HollyPOS)   : https://pedidos.helaholly.com/appcaja  (alias: /tablet)\n' +
+      'Estado del servidor (sin clave) : GET https://pedidos.helaholly.com/api/health\n' +
+      'Archivo JSON v2 de referencia   : https://pedidos.helaholly.com/ejemplo-pedido-saint-v2.json\n' +
+      'Esta guia en PDF                : https://pedidos.helaholly.com/guia-conexion-saint-hollywood.pdf',
+      7.4
+    );
 
-    drawSectionTitle('PASO 1: ENTORNO DE PRODUCCION, SEGURIDAD Y ENDPOINTS');
-    drawBullet('Servidor recomendado (Node.js):', 'Desplegar ejecutando "npm run build" y "npm start" (node dist/server.cjs). El servidor Express (server.ts) implementa la especificacion completa v2.0. Nota: Si se usa hosting compartido Apache/PHP (public/api/sistema/index.php), primero debe actualizarse dicho PHP para soportar filtros de sede y PATCH v2.0.');
-    drawBullet('Autenticacion obligatoria:', 'Todas las consultas y actualizaciones de Saint deben incluir el encabezado HTTP "x-api-key" (o "Authorization: Bearer <clave>").');
-    drawBullet('Variable de entorno:', 'Configurar SISTEMA_API_KEY en el servidor de produccion (clave actual por defecto para pruebas: holly_sistema_sec_2026).');
+    drawSectionTitle('3. Endpoints de la API para el orquestador Saint');
+    drawInfoBox(
+      'Autenticacion obligatoria en /api/sistema/*',
+      'Enviar siempre el header HTTP:  x-api-key: <SISTEMA_API_KEY>   (o Authorization: Bearer <SISTEMA_API_KEY>).\n' +
+      'La clave acordada se entrega por separado por canal privado (variable SISTEMA_API_KEY en el servidor).'
+    );
 
     drawCodeBlock(
-`ENDPOINTS ACTIVOS PARA SAINT (v2.0):
-  GET   /api/sistema/health                     -> Verifica conexion (200 OK)
-  GET   /api/sistema/orders?status=pending      -> Lista pedidos (filtros opcionales: status, store, limit)
-  GET   /api/sistema/orders/{id}                -> Consulta un pedido puntual por ID
-  PATCH /api/sistema/orders/{id}                -> Actualiza estado: "en_caja" o "facturado"`
+      '1) Health Check (publico)\n' +
+      '   GET https://pedidos.helaholly.com/api/health\n' +
+      '   Respuesta: { "status": "ok" }\n\n' +
+      '2) Consultar pedidos en espera (DEVUELVE SOLO origin = "tablet" por defecto)\n' +
+      '   GET https://pedidos.helaholly.com/api/sistema/orders?status=pending\n' +
+      '   Filtros opcionales: &store=00007 (por CodSucu o nombre)  &limit=50  &status=all\n\n' +
+      '3) Consultar un pedido puntual por ID\n' +
+      '   GET https://pedidos.helaholly.com/api/sistema/orders/:id\n\n' +
+      '4) Actualizar estado despues de inyectar / facturar en Saint\n' +
+      '   PATCH https://pedidos.helaholly.com/api/sistema/orders/:id\n' +
+      '   Body JSON (enviar al menos un campo):\n' +
+      '   {\n' +
+      '     "status": "en_caja" | "facturado" | "cancelado",\n' +
+      '     "saintOrderNumber": "0001425",\n' +
+      '     "invoiceNumber": "00048912",\n' +
+      '     "terminalId": "CAJA02",\n' +
+      '     "notes": "Inyectado y facturado en caja fiscal"\n' +
+      '   }',
+      7.1
     );
 
-    drawSectionTitle('PASO 2: HOMOLOGACION DE SUCURSALES, SERVICIO Y TASA EN SAINT');
-    doc.font('Helvetica').fontSize(8.1).fillColor(TEXT).text(
-      'Verificar en SQL Server de Saint que existan los codigos de sucursal (SAFACT.CodSucu) y deposito (CodUbic = 01B):',
-      42,
-      doc.y
-    );
-    doc.y += 14;
-
-    const stores = [
-      ['00000', '01B', 'Hollywood Sede 72 (5 de Julio)', 'Maracaibo'],
-      ['00001', '01B', 'Hollywood CC Cima Gelato', 'Maracaibo'],
-      ['00002', '01B', 'Hollywood CC Cima Soft', 'Maracaibo'],
-      ['00003', '01B', 'Hollywood Farmavid', 'Maracaibo'],
-      ['00004', '01B', 'Hollywood Zona Norte', 'Maracaibo'],
-      ['00005', '01B', 'Hollywood CC Mall Paseo', 'San Francisco'],
-      ['00006', '01B', 'Hollywood San Felipe', 'Maracaibo'],
-      ['00007', '01B', 'Hollywood Farmak', 'Cabimas'],
-      ['00008', '01B', 'Hollywood CC Costa Mall', 'Cabimas'],
-      ['00009', '01B', 'Hollywood Naguanagua', 'Valencia'],
-    ];
-
-    const headerY1 = doc.y;
-    doc.font('Helvetica-Bold').fontSize(7.6).fillColor(SECONDARY);
-    doc.text('CodSucu', 46, headerY1, { width: 55, lineBreak: false });
-    doc.text('CodUbic', 105, headerY1, { width: 55, lineBreak: false });
-    doc.text('Sucursal', 165, headerY1, { width: 220, lineBreak: false });
-    doc.text('Ciudad', 390, headerY1, { width: 120, lineBreak: false });
-    doc.y = headerY1 + 13;
-
-    stores.forEach(([sc, wh, nm, city], idx) => {
-      const y = doc.y;
-      if (idx % 2 === 0) {
-        doc.rect(42, y - 1, 511, 12.5).fill('#FFFBF5');
-      }
-      doc.font('Courier-Bold').fillColor(PRIMARY).fontSize(7.5).text(sc, 46, y + 1, { width: 55, lineBreak: false });
-      doc.font('Courier-Bold').fillColor(PRIMARY).text(wh, 105, y + 1, { width: 55, lineBreak: false });
-      doc.font('Helvetica-Bold').fillColor(TEXT).text(nm, 165, y + 1, { width: 220, lineBreak: false });
-      doc.font('Helvetica').fillColor(MUTED).text(city, 390, y + 1, { width: 140, lineBreak: false });
-      doc.y = y + 12.5;
-    });
-
-    doc.y += 6;
-    drawBullet('Servicio de Flete (SERV-DELIV):', 'Crear en Saint el codigo de servicio SERV-DELIV (con la alicuota fiscal correspondiente) para registrar el renglon de delivery cuando mode = "delivery".');
-    drawBullet('Tasa de Cambio (Bs):', 'La web envia los precios reales en USD y un valor referencial en Bs. Al importar la Nota de Pedido en Saint, el conector debe aplicar la tasa BCV vigente configurada en Saint si la facturacion fiscal se emite en bolivares.');
+    drawSectionTitle('4. Seguridad garantizada en el backend');
+    drawBullet('Bloqueo contra suplantacion:', 'store.storeCode, store.storeType, terminalId ("CAJA02"), cashierUser ("1".."5") y staffUsername son asignados por el servidor desde la sesion autenticada; el cliente no puede falsificar otra sede ni otro usuario.');
+    drawBullet('Aislamiento de pedidos:', 'POST /api/orders y POST /api/sistema/orders requieren sesion de tablet o x-api-key. Ningun visitante externo puede inyectar pedidos a Saint.');
+    drawBullet('Catalogo sincronizado:', 'Cualquier cambio de nombre, precio, sabor, topping o imagen en Soft o Gelato aplica automaticamente tanto en la web WhatsApp como en la App Tablet.');
 
     // ================= PAGINA 2 =================
     doc.addPage();
     drawHeader(
-      'PASO 3: CATALOGO HOMOLOGADO DE SKUS ACTUALIZADO (SAPROD.CodProd)',
-      'Verificar que cada CodProd exista en la tabla SAPROD de SQL Server antes de activar el worker'
+      'ESTRUCTURA EXACTA DEL JSON v2 (GET /api/sistema/orders)',
+      'Campos devueltos por el servidor para mapear a Saint Enterprise ERP (SAFACT / SAITEMFAC / CodSucu)'
     );
 
-    doc.font('Helvetica').fontSize(8.2).fillColor(TEXT).text(
-      'Tabla actualizada con los nombres y precios vigentes de la plataforma web (incluye Barquilla Tradicional a $1.00 y Maxi Sundae):',
-      42,
-      doc.y,
-      { width: 511 }
+    drawSectionTitle('5. Ejemplo completo de respuesta GET /api/sistema/orders?status=pending');
+    drawCodeBlock(
+      '{\n' +
+      '  "success": true,\n' +
+      '  "count": 1,\n' +
+      '  "orders": [\n' +
+      '    {\n' +
+      '      "id": "TBL-2135-A4F2",\n' +
+      '      "createdAt": "2026-12-28T01:35:10.120Z",\n' +
+      '      "origin": "tablet",\n' +
+      '      "terminalId": "CAJA02",\n' +
+      '      "cashierUser": "1",\n' +
+      '      "staffUsername": "cimasoft",\n' +
+      '      "tableLabel": "Fila / Mesa 3",\n' +
+      '      "staffName": "Maria Perez",\n' +
+      '      "staffNotes": "Sin servilletas extra",\n' +
+      '      "store": {\n' +
+      '        "storeCode": "00002",\n' +
+      '        "storeName": "Hollywood CC Cima Soft",\n' +
+      '        "warehouseCode": "01B",\n' +
+      '        "storeType": "soft"\n' +
+      '      },\n' +
+      '      "mode": "in-store",\n' +
+      '      "vehicleType": null,\n' +
+      '      "customer": {\n' +
+      '        "docId": "V-18456789",\n' +
+      '        "name": "Carlos Rodriguez",\n' +
+      '        "phone": "",\n' +
+      '        "address": "Consumo / Retiro en tienda",\n' +
+      '        "location": null\n' +
+      '      },\n' +
+      '      "payment": {\n' +
+      '        "method": "efectivo_usd",\n' +
+      '        "amountUsd": 4.0,\n' +
+      '        "amountBs": 200.0,\n' +
+      '        "exchangeRate": 50.0,\n' +
+      '        "notes": "Pedido tomado en tienda (Tablet Empleados) — En espera de pago en caja | CAJA02 | ..."\n' +
+      '      },\n' +
+      '      "items": [\n' +
+      '        {\n' +
+      '          "line": 1,\n' +
+      '          "codProd": "010008",\n' +
+      '          "id": "s8",\n' +
+      '          "name": "Barquilla Tradicional",\n' +
+      '          "quantity": 1,\n' +
+      '          "priceUsd": 1.0,\n' +
+      '          "subtotalUsd": 1.0,\n' +
+      '          "isExempt": true,\n' +
+      '          "customizationText": "Mantecado",\n' +
+      '          "customization": { "flavor": "Mantecado" }\n' +
+      '        },\n' +
+      '        {\n' +
+      '          "line": 2,\n' +
+      '          "codProd": "010009",\n' +
+      '          "id": "s9",\n' +
+      '          "name": "Maxi Sundae",\n' +
+      '          "quantity": 1,\n' +
+      '          "priceUsd": 3.0,\n' +
+      '          "subtotalUsd": 3.0,\n' +
+      '          "isExempt": true,\n' +
+      '          "customizationText": "Chocolate | Sirop Chocolate | Topping Oreo de Chocolate",\n' +
+      '          "customization": { "flavor": "Chocolate", "toppings": ["Sirop Chocolate", "Topping Oreo de Chocolate"] }\n' +
+      '        }\n' +
+      '      ],\n' +
+      '      "financials": { "subtotalUsd": 4.0, "deliveryFeeUsd": 0, "taxUsd": 0, "totalUsd": 4.0, "totalBs": 200.0, "exchangeRate": 50.0 },\n' +
+      '      "subtotal": 4.0,\n' +
+      '      "deliveryFee": 0,\n' +
+      '      "total": 4.0,\n' +
+      '      "status": "pending",\n' +
+      '      "sistemaSync": {\n' +
+      '        "syncedAt": null,\n' +
+      '        "saintOrderNumber": null,\n' +
+      '        "invoiceNumber": null,\n' +
+      '        "terminalId": "CAJA02",\n' +
+      '        "cashierUser": "1",\n' +
+      '        "notes": "Pedido tomado en tienda (Tablet Empleados) — En espera de pago en caja | CAJA02 | ..."\n' +
+      '      }\n' +
+      '    }\n' +
+      '  ]\n' +
+      '}',
+      5.8
     );
-    doc.y += 18;
 
-    const skus = [
-      ['SERV-DELIV', 'Servicio de Delivery / Flete', 'Servicio', 'Calculado segun km'],
-      ['010040', 'Barquilla Tradicional', 'Soft', '$1.00'],
-      ['010010', 'Tina Holly 6 oz (3 contornos gratis)', 'Soft', '$3.30'],
-      ['010011', 'Tina Holly 12 oz (3 contornos gratis)', 'Soft', '$4.15'],
-      ['010012', 'Tina Holly 16 oz (3 contornos gratis)', 'Soft', '$5.97'],
-      ['010014', 'Tina Galleta 14 oz', 'Soft', '$4.75'],
-      ['010060', 'Bubble Waffle 16 oz', 'Soft', '$6.50'],
-      ['010030', 'Sundae 7 oz', 'Soft', '$1.80'],
-      ['010032', 'Sundae 12 oz', 'Soft', '$3.00'],
-      ['010031', 'Sundae Frutas 7 oz', 'Soft', '$2.00'],
-      ['010035', 'Frosty Tradicional 7 oz', 'Soft', '$1.70'],
-      ['010036', 'Frosty Tradicional 12 oz', 'Soft', '$2.60'],
-      ['010037', 'Frosty Especial 12 oz', 'Soft', '$3.30'],
-      ['010065', 'Maxi Sundae', 'Soft', '$3.30'],
-      ['010050', 'Milkshakes Soft (Tradicional / Especial)', 'Soft', '$4.40 / $5.60'],
-      ['010055', 'Frappuccinos Soft (Orig / Tiramisu / Nutella)', 'Soft', '$4.95 / $8.15'],
-      ['010045', 'Barquilla Gelato 1 Porcion', 'Gelato', '$1.72 a $4.97 segun linea'],
-      ['010046', 'Barquillon Gelato 1 Porcion', 'Gelato', '$2.48 a $5.73 segun linea'],
-      ['010047', 'Barquillon Gelato 2 Porciones', 'Gelato', '$3.87 a $10.35 segun linea'],
-      ['010048', 'Tina Gelato 1 Porcion', 'Gelato', '$1.70 a $4.95 segun linea'],
-      ['010049', 'Tina Gelato 2 Porciones', 'Gelato', '$3.09 a $9.57 segun linea'],
-      ['010025', 'Tina Gelato 16 oz', 'Gelato', 'Segun linea seleccionada'],
-      ['010020', '1LT Gelato Linea Basica', 'Gelato', '$9.65'],
-      ['010021', '1LT Gelato Linea Premium', 'Gelato', '$12.95'],
-      ['010022', '1LT Gelato Linea de Pelicula', 'Gelato', '$16.10'],
-      ['010023', '1LT Gelato Linea Deluxe', 'Gelato', '$23.50'],
-      ['010070', 'Concha de Coco', 'Gelato', '$4.95'],
-      ['010075', 'Merengadas Gelato', 'Gelato', '$7.80'],
-      ['010080', 'Frappuccinos Gelato', 'Gelato', '$7.34'],
-      ['010085', 'Cookies Chip', 'Gelato', '$4.83'],
-      ['010090', 'Brownie Fudge', 'Gelato', '$5.11'],
-      ['010095', 'Promos / Combos (010096 - 010100)', 'Gelato', 'Segun combo elegido'],
-    ];
-
-    const headerY2 = doc.y;
-    doc.font('Helvetica-Bold').fontSize(7.6).fillColor(SECONDARY);
-    doc.text('CodProd', 46, headerY2, { width: 70, lineBreak: false });
-    doc.text('Nombre / Descripcion', 120, headerY2, { width: 225, lineBreak: false });
-    doc.text('Linea', 350, headerY2, { width: 55, lineBreak: false });
-    doc.text('Precio Referencial', 410, headerY2, { width: 140, lineBreak: false });
-    doc.y = headerY2 + 14;
-
-    skus.forEach(([sku, desc, cat, obs], idx) => {
-      const y = doc.y;
-      if (idx % 2 === 0) {
-        doc.rect(42, y - 1, 511, 14).fill('#FFFBF5');
-      }
-      doc.font('Courier-Bold').fillColor(PRIMARY).fontSize(7.4).text(sku, 46, y + 1.5, { width: 70, lineBreak: false });
-      doc.font('Helvetica-Bold').fillColor(TEXT).text(desc, 120, y + 1.5, { width: 225, lineBreak: false });
-      doc.font('Helvetica').fillColor(MUTED).text(cat, 350, y + 1.5, { width: 55, lineBreak: false });
-      doc.font('Helvetica').fillColor(TEXT).text(obs, 410, y + 1.5, { width: 140, lineBreak: false });
-      doc.y = y + 14;
-    });
-
-    doc.y += 10;
-    drawBullet('Personalizacion y Extras:', 'Cada item incluye el campo "customizationText" con sabores, siropes, toppings y extras elegidos por el cliente. Insertar este texto en los comentarios del renglon / comanda de preparacion para cocina.');
+    drawSectionTitle('6. Referencia rapida de campos clave');
+    drawBullet('origin:', 'Siempre "tablet" para pedidos de empleados en tienda (listos para Saint).');
+    drawBullet('store.storeCode:', 'Codigo de sucursal Saint (CodSucu) de 5 digitos (00000 a 00009).');
+    drawBullet('terminalId / cashierUser:', 'Siempre "CAJA02" y usuario "1", "2", "3", "4" o "5".');
+    drawBullet('customer.docId:', 'Cedula o RIF obligatorio con prefijo V-, E-, J- o G-. Si el empleado no escribe nombre, llega el mismo docId en customer.name.');
+    drawBullet('payment.method:', 'Valores posibles: "efectivo_usd", "punto", "pago_movil" o "zelle" (pago previsto en caja).');
+    drawBullet('status:', 'Inicia en "pending" (en espera). Actualizar via PATCH a "en_caja" o "facturado" para que la tablet muestre el avance en la pestana "En espera".');
 
     // ================= PAGINA 3 =================
     doc.addPage();
     drawHeader(
-      'PASO 4: LOGICA DEL SERVICIO PUENTE (SaintWebSyncWorker)',
-      'Ciclo de sondeo, insercion en SQL Server y actualizacion de estados via PATCH'
+      'CATALOGO DE LAS 10 SEDES (CodSucu) Y CHECKLIST DE PRUEBAS',
+      'Mapeo exacto de sucursales, estacion CAJA02 y pasos para validar la integracion de punta a punta'
     );
 
-    drawSectionTitle('1. SONDEO PERIODICO DE PEDIDOS (CADA 15 A 30 SEGUNDOS)');
-    doc.font('Helvetica').fontSize(8.2).fillColor(TEXT).text(
-      'El servicio Windows instalado en el servidor de Saint consulta los pedidos pendientes filtrando por sucursal:',
-      42,
-      doc.y,
-      { width: 511 }
-    );
-    doc.y += 14;
-    drawCodeBlock(
-`GET /api/sistema/orders?status=pending&store=00000 HTTP/1.1
-Host: pedidos.helaholly.com
-x-api-key: holly_sistema_sec_2026`
-    );
-
-    drawSectionTitle('2. RESPUESTA JSON QUE RECIBE SAINT (ESQUEMA v2.0)');
-    drawCodeBlock(
-`{
-  "id": "ORD-1726912345-ABCD",
-  "store": { "storeCode": "00000", "storeName": "Hollywood Sede 72", "warehouseCode": "01B" },
-  "mode": "delivery",
-  "customer": {
-    "docId": "V-18456789",          // o "V-00000000" si selecciono Consumidor Final
-    "name": "Maria Gonzalez",
-    "phone": "584121234567",
-    "address": "Calle 72 con Av. 15"
-  },
-  "payment": {
-    "method": "pago_movil",           // pago_movil | zelle | efectivo_usd | punto
-    "amountUsd": 4.30,
-    "notes": "Pago acordado y validado por el operador en el chat de WhatsApp de la sede"
-  },
-  "items": [
-    {
-      "line": 1, "codProd": "010040", "name": "Barquilla Tradicional",
-      "quantity": 1, "priceUsd": 1.00, "subtotalUsd": 1.00, "isExempt": true,
-      "customizationText": "Sabor: Mantecado"
-    },
-    {
-      "line": 2, "codProd": "SERV-DELIV", "name": "Servicio de Delivery",
-      "quantity": 1, "priceUsd": 3.30, "subtotalUsd": 3.30, "isExempt": false
-    }
-  ],
-  "financials": { "subtotalUsd": 1.00, "deliveryFeeUsd": 3.30, "taxUsd": 0.00, "totalUsd": 4.30 },
-  "status": "pending"
-}`, 7.1
-    );
-
-    drawSectionTitle('3. INGESTA EN SAINT Y BLOQUEO DE DUPLICADOS (MOMENTO 1 -> "en_caja")');
-    drawBullet('Clientes (SACLIE):', 'Buscar por CodClie / ID3 usando customer.docId. Si no existe, crearlo automaticamente antes de insertar la nota de pedido.');
-    drawBullet('Nota de Pedido (SAFACT / SAITEMFAC):', 'Insertar documento Tipo "E" en la sucursal store.storeCode y deposito store.warehouseCode. Guardar el metodo de pago previsto y telefono en observaciones para el cajero.');
-    drawBullet('Callback inmediato:', 'Apenas Saint guarde la Nota de Pedido, enviar PATCH para cambiar el estado a "en_caja" y evitar que el siguiente sondeo vuelva a descargar el mismo pedido:');
-    drawCodeBlock(
-`PATCH /api/sistema/orders/ORD-1726912345-ABCD HTTP/1.1
-x-api-key: holly_sistema_sec_2026
-Content-Type: application/json
-
-{ "status": "en_caja", "saintOrderNumber": "PED-000412", "notes": "Comanda en Saint ERP" }`
-    );
-
-    drawSectionTitle('4. CONFIRMACION AL TOTALIZAR EN CAJA (MOMENTO 2 -> "facturado")');
-    doc.font('Helvetica').fontSize(8.1).fillColor(TEXT).text(
-      'Cuando la cajera valide el pago por WhatsApp y emita la factura en Saint, el worker envia el cierre:',
-      42,
-      doc.y,
-      { width: 511 }
-    );
-    doc.y += 14;
-    drawCodeBlock(
-`PATCH /api/sistema/orders/ORD-1726912345-ABCD HTTP/1.1
-x-api-key: holly_sistema_sec_2026
-Content-Type: application/json
-
-{ "status": "facturado", "invoiceNumber": "FAC-001245", "terminalId": "CAJA-1", "notes": "Facturado" }`
-    );
-
-    // ================= PAGINA 4 =================
-    doc.addPage();
-    drawHeader(
-      'PASO 5: CHECKLIST DE PRUEBAS Y PUESTA EN PRODUCCION',
-      'Verificacion previa antes de habilitar las 10 sucursales'
-    );
-
-    drawSectionTitle('LISTA DE VERIFICACION PREVIA AL LANZAMIENTO');
-    const checklist = [
-      ['1. Prueba de Conectividad (Health Check):', 'Ejecutar GET /api/sistema/health desde el servidor donde correra el SaintWebSyncWorker usando el header x-api-key y confirmar respuesta {"status": "online"}.'],
-      ['2. Validacion de Catalogo en SQL Server:', 'Confirmar que los 31 CodProd de productos y SERV-DELIV existen en SAPROD/SASERV de Saint con sus precios actualizados (especialmente 010040 Barquilla Tradicional a $1.00 y 010065 Maxi Sundae a $3.30).'],
-      ['3. Pedido de Prueba Pick-Up (Consumidor Final):', 'Realizar un pedido desde la web eligiendo "Consumidor Final" (V-00000000), confirmar que llega a GET /api/sistema/orders?status=pending y que Saint lo importa sin error de cliente.'],
-      ['4. Pedido de Prueba Delivery (Con RIF/Cedula y Flete):', 'Realizar un pedido delivery con una cedula real y verificar que Saint cree el cliente en SACLIE y cargue el renglon adicional SERV-DELIV correctamente.'],
-      ['5. Prueba de No-Duplicacion (en_caja -> facturado):', 'Confirmar que tras el primer PATCH ("en_caja"), el pedido desaparece de la consulta ?status=pending y que al totalizar en Saint se registra el numero de factura con el segundo PATCH ("facturado").'],
-      ['6. Persistencia del Servidor Web:', 'Los pedidos en el servidor Node se almacenan en la carpeta data/orders.json. Asegurar que dicha carpeta tenga persistencia en disco en el servidor de produccion y que SISTEMA_API_KEY este configurada en las variables de entorno.'],
+    drawSectionTitle('7. Catalogo de sedes, CodSucu y usuarios sugeridos');
+    const cols = [
+      { label: 'CodSucu', x: 42, w: 54 },
+      { label: 'storeId', x: 96, w: 84 },
+      { label: 'Nombre de la sede', x: 180, w: 158 },
+      { label: 'Menu', x: 338, w: 48 },
+      { label: 'Usuario sug.', x: 386, w: 72 },
+      { label: 'Estacion / Usr', x: 458, w: 95 },
     ];
 
-    checklist.forEach(([title, desc]) => {
-      const y = doc.y;
-      doc.rect(46, y + 2, 8, 8).stroke(PRIMARY);
-      doc.font('Helvetica-Bold').fillColor(SECONDARY).fontSize(8.6)
-        .text(title, 60, y, { width: 488 });
-      doc.font('Helvetica').fillColor(TEXT).fontSize(8.2)
-        .text(desc, 60, doc.y + 1, { width: 488, lineGap: 1.8 });
-      doc.y += 10;
+    let ty = doc.y;
+    doc.rect(42, ty, 511, 18).fill(SECONDARY);
+    doc.fillColor('#FFFFFF').fontSize(7.4).font('Helvetica-Bold');
+    cols.forEach((c) => {
+      doc.text(c.label, c.x + 5, ty + 5, { width: c.w - 8, lineBreak: false });
+    });
+    ty += 18;
+
+    const stores = [
+      ['00000', 'mcbo-72', 'Hollywood Sede 72 (5 de Julio)', 'soft', 'sede72', 'CAJA02 · 1 al 5'],
+      ['00001', 'mcbo-cima', 'Hollywood CC Cima Gelato', 'gelateria', 'cimagelato', 'CAJA02 · 1 al 5'],
+      ['00002', 'mcbo-cima-soft', 'Hollywood CC Cima Soft', 'soft', 'cimasoft', 'CAJA02 · 1 al 5'],
+      ['00003', 'mcbo-farmavid', 'Hollywood Farmavid', 'gelateria', 'farmavid', 'CAJA02 · 1 al 5'],
+      ['00004', 'mcbo-zonanorte', 'Hollywood Zona Norte', 'gelateria', 'zonanorte', 'CAJA02 · 1 al 5'],
+      ['00005', 'mcbo-mallpaseo', 'Hollywood CC Mall Paseo', 'soft', 'mallpaseo', 'CAJA02 · 1 al 5'],
+      ['00006', 'mcbo-sanfelipe', 'Hollywood San Felipe', 'soft', 'sanfelipe', 'CAJA02 · 1 al 5'],
+      ['00007', 'cab-farmak', 'Hollywood Farmak', 'gelateria', 'farmak', 'CAJA02 · 1 al 5'],
+      ['00008', 'cab-costamall', 'Hollywood CC Costa Mall', 'soft', 'costamall', 'CAJA02 · 1 al 5'],
+      ['00009', 'val-naguanagua', 'Hollywood Naguanagua', 'soft', 'naguanagua', 'CAJA02 · 1 al 5'],
+    ];
+
+    stores.forEach((row, idx) => {
+      if (idx % 2 === 1) {
+        doc.rect(42, ty, 511, 17).fill(ROW_ALT);
+      }
+      doc.rect(42, ty, 511, 17).stroke(BORDER_SOFT);
+      doc.fillColor(TEXT).fontSize(7.4).font('Helvetica');
+      row.forEach((val, ci) => {
+        const c = cols[ci];
+        doc.font(ci === 0 || ci === 4 ? 'Courier-Bold' : 'Helvetica')
+          .fillColor(ci === 0 ? PRIMARY : TEXT)
+          .text(val, c.x + 5, ty + 5, { width: c.w - 8, lineBreak: false });
+      });
+      ty += 17;
     });
 
-    drawSectionTitle('RESUMEN DE CONTACTO Y RECURSOS DISPONIBLES EN LA WEB');
-    drawBullet('Esta Guia de Pasos (PDF):', '/guia-conexion-saint-hollywood.pdf (descarga directa: ?download=1)');
-    drawBullet('Especificacion Tecnica Completa (PDF):', '/api-respuesta-saint-hollywood.pdf');
-    drawBullet('Documentacion Interactiva Web:', '/api-docs');
+    doc.y = ty + 10;
+    doc.fillColor(MUTED).fontSize(7.2).font('Helvetica')
+      .text('Nota: todas las sedes utilizan actualmente warehouseCode = "01B" y estacion CAJA02 con usuarios del 1 al 5.', 42, doc.y);
+    doc.y += 14;
 
-    doc.moveDown(0.8);
-    doc.font('Helvetica-Bold').fontSize(8.5).fillColor(SECONDARY)
-      .text('Heladeria Hollywood C.A. — Documentacion de Integracion Saint Enterprise ERP v2.0', 42, doc.y);
+    drawSectionTitle('8. Checklist rapido de pruebas (paso a paso)');
+    const steps = [
+      ['Paso 1 — Verificar servidor:', 'Abrir https://pedidos.helaholly.com/api/health y confirmar respuesta { "status": "ok" }.'],
+      ['Paso 2 — Probar login en tablet:', 'Entrar a https://pedidos.helaholly.com/appcaja con el usuario y contrasena de la sede de prueba (ej. farmak), elegir usuario 1..5 de CAJA02 y verificar que cargue automatico el menu correspondiente.'],
+      ['Paso 3 — Enviar pedido de prueba:', 'Agregar 1 o 2 productos, ingresar Cedula/RIF obligatoria (ej. V-18456789), elegir metodo de pago previsto y pulsar "Enviar pedido a caja". Confirmar que se genera el ticket TBL-XXXX.'],
+      ['Paso 4 — Leer desde el orquestador:', 'Llamar a GET /api/sistema/orders?status=pending con header x-api-key y verificar que lleguen store.storeCode, terminalId ("CAJA02"), cashierUser, staffUsername, customer.docId e items.'],
+      ['Paso 5 — Inyectar en Saint y confirmar:', 'Inyectar el pedido en Saint bajo el CodSucu y estacion CAJA02 correspondiente, luego enviar PATCH /api/sistema/orders/:id con status="facturado", saintOrderNumber e invoiceNumber. Verificar en la pestana "En espera" de /appcaja que se actualice en vivo.'],
+      ['Paso 6 — Habilitar el resto de sedes:', 'Una vez validada la prueba, el administrador crea las credenciales de las otras 9 sedes desde /appcaja -> boton "Sedes" usando la clave maestra.'],
+    ];
+    steps.forEach(([lead, body]) => drawBullet(lead, body));
 
-    // Footer with page numbers (lineBreak: false so no trailing blank pages are created)
+    drawSectionTitle('9. Comandos cURL rapidos para validar la API');
+    drawCodeBlock(
+      '# 1. Consultar pedidos pendientes de las tablets\n' +
+      'curl -H "x-api-key: <SISTEMA_API_KEY>" \\\n' +
+      '  "https://pedidos.helaholly.com/api/sistema/orders?status=pending"\n\n' +
+      '# 2. Marcar pedido como facturado en Saint\n' +
+      'curl -X PATCH -H "x-api-key: <SISTEMA_API_KEY>" -H "Content-Type: application/json" \\\n' +
+      '  -d \'{"status":"facturado","saintOrderNumber":"0001425","invoiceNumber":"00048912","terminalId":"CAJA02"}\' \\\n' +
+      '  "https://pedidos.helaholly.com/api/sistema/orders/TBL-2135-A4F2"',
+      6.9
+    );
+
+    drawInfoBox(
+      'Soporte durante las pruebas',
+      '• Si GET /api/sistema/orders devuelve count: 0, primero crea un pedido desde /appcaja (no desde la web publica, ya que la web solo envia por WhatsApp).\n' +
+      '• Si necesitas filtrar por una sola sede mientras pruebas, agrega &store=00007 (reemplazando por el CodSucu de la sede).'
+    );
+
+    // Footers without line wrapping (temporarily zero bottom margin so PDFKit never spawns blank pages)
     const range = doc.bufferedPageRange();
     for (let i = range.start; i < range.start + range.count; i++) {
       doc.switchToPage(i);
-      doc.font('Helvetica').fontSize(7.5).fillColor(MUTED)
-        .text(`Heladeria Hollywood — Guia de Conexion Saint ERP | Pagina ${i + 1} de ${range.count}`, 42, 792, {
-          width: 511,
-          align: 'center',
+      const savedBottom = doc.page.margins.bottom;
+      doc.page.margins.bottom = 0;
+      const fy = doc.page.height - 24;
+      doc.moveTo(42, fy - 4).lineTo(553, fy - 4).strokeColor(BORDER_SOFT).lineWidth(0.5).stroke();
+      doc.fillColor(MUTED).fontSize(7).font('Helvetica')
+        .text('Heladeria Hollywood C.A. — Integracion App Tablet (HollyPOS) <-> Saint ERP v2.0', 42, fy, {
+          width: 390,
           lineBreak: false,
         });
+      doc.text(`Pagina ${i + 1} de ${range.count}`, 450, fy, {
+        width: 103,
+        align: 'right',
+        lineBreak: false,
+      });
+      doc.page.margins.bottom = savedBottom;
     }
 
     doc.end();
-    stream.on('finish', resolve);
+    stream.on('finish', () => resolve(outputPath));
     stream.on('error', reject);
   });
 }
 
 (async () => {
-  for (const out of outputPaths) {
-    await generateGuide(out);
-    console.log('Generated:', out);
+  for (const target of outputPaths) {
+    await generateGuide(target);
+    console.log('Generated:', target);
   }
-})();
+})().catch((err) => {
+  console.error('Error generating PDF:', err);
+  process.exit(1);
+});

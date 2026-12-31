@@ -7,7 +7,8 @@
   "notas_importantes": [
     "Por defecto GET /api/sistema/orders devuelve SOLO pedidos con origin='tablet' (pedidos tomados en tienda por personal autenticado). Los pedidos publicos de la web van exclusivamente por WhatsApp.",
     "Cada tablet inicia sesion con Usuario + Contrasena de su sede y selecciona su numero de usuario (1 al 5) bajo la estacion CAJA02.",
-    "El servidor fija automaticamente store.storeCode (CodSucu), store.storeType (soft|gelateria), terminalId='CAJA02', cashierUser ('1'..'5') y staffUsername a partir de la sesion autenticada."
+    "El servidor fija automaticamente store.storeCode (CodSucu), store.storeType (soft|gelateria), terminalId='CAJA02', cashierUser ('1'..'5') y staffUsername a partir de la sesion autenticada.",
+    "Se elimino la opcion 'Consumidor Final' de la App Tablet: el campo Cedula / RIF (V-, E-, J-, G-) es obligatorio y siempre llega en customer.docId."
   ],
   "ejemplo_respuesta_get_orders": {
     "success": true,
